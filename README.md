@@ -1,7 +1,7 @@
 # morelike-picogpt
 # nanoGPT with RoPE and DPO
 
-A from-scratch implementation extending nanoGPT with:
+A from-scratch implementation extending a very small version of gpt with:
 - Rotary Positional Embeddings (RoPE) vs learned positional embeddings ablation
 - Direct Preference Optimization (DPO) fine-tuning
 - Trained on FineWeb-Edu
