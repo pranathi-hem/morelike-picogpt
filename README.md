@@ -71,10 +71,12 @@ Future experiments may explore:
 
 ## Additional Experiment: Tiny Shakespeare
 
-To examine whether dataset characteristics affect positional encoding performance, the same comparison was repeated on the Tiny Shakespeare dataset.
+To investigate whether the observed behavior generalized to a different dataset, the same comparison was repeated on the Tiny Shakespeare corpus using the same model architecture and training setup.
 
 <p align="center">
   <img src="tinyshakespeare_ablation.png" width="650">
 </p>
 
-In this experiment, learned positional embeddings achieved lower validation loss than RoPE under the selected model size and training setup. This is an observation from this specific experiment rather than a general conclusion about positional encodings.
+In this experiment, **RoPE consistently achieved lower training loss than learned positional embeddings throughout training**. Although Tiny Shakespeare contains relatively short sequences, RoPE still converged faster and reached a lower final loss under the same training configuration.
+
+This experiment complements the FineWeb-Edu ablation by showing that, in the tested settings, the benefits of RoPE were not limited to a single dataset.
