@@ -66,3 +66,15 @@ Future experiments may explore:
 - Different model sizes
 - Larger training datasets
 - Alternative positional encoding methods
+
+---
+
+## Additional Experiment: Tiny Shakespeare
+
+To examine whether dataset characteristics affect positional encoding performance, the same comparison was repeated on the Tiny Shakespeare dataset.
+
+<p align="center">
+  <img src="tinyshakespeare_ablation.png" width="650">
+</p>
+
+In this experiment, learned positional embeddings achieved lower validation loss than RoPE under the selected model size and training setup. This is an observation from this specific experiment rather than a general conclusion about positional encodings.
