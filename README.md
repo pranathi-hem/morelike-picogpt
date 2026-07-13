@@ -1,53 +1,68 @@
-# nanoGPT with RoPE and DPO
+# picoGPT
 
-A from-scratch GPT implementation extended with Rotary Positional Embeddings (RoPE) 
-and Direct Preference Optimization (DPO).
+A lightweight GPT-style decoder-only Transformer implemented in PyTorch to investigate the impact of **Rotary Positional Embeddings (RoPE)** compared to **learned positional embeddings**. The project reproduces a GPT architecture and performs controlled ablation experiments while keeping the model architecture and training setup fixed.
 
-## What's implemented
+---
 
-- **Transformer architecture**: multi-head self-attention, feedforward blocks, 
-  layer norm, weight tying between embedding and output layers
-- **Rotary Positional Embeddings (RoPE)**: implemented from scratch, applied to 
-  queries and keys before attention
-- **Flash attention**: via `torch.nn.functional.scaled_dot_product_attention` 
-  with causal masking
-- **Mixed precision training**: `torch.autocast` + gradient scaling for faster 
-  training on GPU
-- **Gradient clipping** and a cosine learning rate schedule with warmup
-- **Direct Preference Optimization (DPO)**: implemented from scratch following 
-  the Bradley-Terry preference model, using a frozen reference model for 
-  KL regularization
-- **Checkpointing**: model and optimizer state persisted to Google Drive, so 
-  training doesn't need to restart from scratch across sessions
+## Features
 
-## Data
+- Decoder-only Transformer
+- Multi-head self-attention
+- Layer normalization and residual connections
+- Weight tying between token embeddings and output projection
+- Rotary Positional Embeddings (RoPE) implemented from scratch
+- Learned positional embeddings for comparison
+- FlashAttention using `torch.nn.functional.scaled_dot_product_attention`
+- Mixed precision training (AMP)
+- Gradient clipping
+- Cosine learning rate schedule with warmup
+- Checkpointing and automatic training resumption
+- JSON-based experiment logging
 
-Trained on [FineWeb-Edu](https://huggingface.co/datasets/HuggingFaceFW/fineweb-edu), 
-streamed and tokenized with GPT-2's BPE tokenizer (via `tiktoken`).
+---
 
-## Experiments
+## Dataset
 
-### RoPE vs. Learned Positional Embeddings
+The model is pretrained on the **FineWeb-Edu** dataset using GPT-2 Byte Pair Encoding (BPE) tokenization through `tiktoken`.
 
-Ran an ablation comparing RoPE against standard learned positional embeddings, 
-same architecture and training budget otherwise.
+---
 
-![RoPE vs Learned PE ablation](rope_ablation.png)
+## Model Configuration
 
-[ADD 1-2 SENTENCES HERE once you see the result]
+| Hyperparameter | Value |
+|---------------|------:|
+| Parameters | ~20M |
+| Layers | 8 |
+| Attention Heads | 8 |
+| Embedding Dimension | 256 |
+| Context Length | 128 tokens |
 
-### DPO Fine-tuning
+---
 
-Fine-tuned the RoPE-pretrained model using DPO on preference pairs generated 
-by sampling multiple completions per prompt and ranking them by log-probability 
-under the reference model. [ADD A NOTE ONCE DONE]
+## RoPE vs. Learned Positional Embeddings
 
-## Model
+The primary goal of this project is to compare Rotary Positional Embeddings with standard learned positional embeddings under identical training conditions.
 
-~20M parameters, 8 layers, 8 heads, 256 embedding dimension, 64-token block size.
+Unlike learned positional embeddings, **RoPE encodes relative positional information by rotating query and key vectors in attention. This allows the model to naturally generalize to sequence lengths beyond those seen during training, whereas learned positional embeddings are limited to the positions for which embeddings were learned.**
 
-## Notes
+The architecture, optimizer, learning rate schedule, and training budget were kept the same so that positional encoding was the only experimental variable.
 
-This is a small-scale project built to understand the mechanics of modern LLM 
-training (RoPE, flash attention, preference optimization) rather than to match 
-production-scale model quality — training compute is a single Colab GPU.
+<p align="center">
+  <img src="rope_ablation.png" width="650">
+</p>
+
+### Result
+
+RoPE achieved consistently lower validation loss than learned positional embeddings on this experiment, indicating better positional representations under the chosen training configuration.
+
+---
+
+## Motivation
+
+This project was built to better understand how positional encoding influences Transformer performance by implementing and comparing different approaches directly in PyTorch.
+
+Future experiments may explore:
+- Context-length extrapolation with RoPE
+- Different model sizes
+- Larger training datasets
+- Alternative positional encoding methods
